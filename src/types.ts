@@ -278,6 +278,10 @@ export interface SiteContent {
       loadError: string;
       offline: string;
       submitting: string;
+      submittingSlow: string;
+      securityChecking: string;
+      securitySlow: string;
+      securityError: string;
       validationError: string;
       submitError: string;
       conflict: string;

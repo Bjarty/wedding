@@ -51,7 +51,7 @@ export default function RSVPForm() {
         <div className="mb-16 text-center">
           <h2 className="mb-4 text-6xl font-serif md:text-7xl">
             {rsvp.headingPrefix}{' '}
-            <span className="font-accent italic text-gold-soft">{rsvp.headingEmphasis}</span>
+            <span className="text-gold-soft">{rsvp.headingEmphasis}</span>
           </h2>
           <p className="text-sm font-bold uppercase tracking-[0.2em] text-cream/65 md:tracking-[0.3em]">
             {rsvp.deadline}

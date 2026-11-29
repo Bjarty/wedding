@@ -917,16 +917,6 @@ function listConfirmationEmailCandidates_(limit) {
   });
 }
 
-function tryProcessConfirmationEmail_(deliveryId) {
-  try {
-    processOneConfirmationEmail_(deliveryId);
-  } catch (error) {
-    // The RSVP is already committed. Mail/tamper/config failures are surfaced
-    // through outbox state and this privacy-safe signal, never to the guest.
-    console.error('RSVP confirmation email processing failed.');
-  }
-}
-
 function processOneConfirmationEmail_(deliveryId, candidate) {
   if (!confirmationEmailEnabled_()) return null;
   // Validate private provider configuration before changing queued state.
@@ -2190,7 +2180,6 @@ function resolveHousehold_(data, payloadHash, envelope) {
 }
 
 function submitResponse_(data, payloadHash, envelope) {
-  let confirmationDeliveryId = '';
   const result = withScriptLock_(() => {
     const spreadsheet = getReadySpreadsheet_();
     const candidateInvitation = getInvitationByCredentialHash_(spreadsheet, data);
@@ -2206,7 +2195,7 @@ function submitResponse_(data, payloadHash, envelope) {
       if (priorRequest.values.status !== 'completed') {
         throw new Error('Recovered idempotency intent is not completed.');
       }
-      confirmationDeliveryId = trySynchronizeConfirmationEmail_(spreadsheet, priorRequest);
+      trySynchronizeConfirmationEmail_(spreadsheet, priorRequest);
       return priorIntent.result;
     }
 
@@ -2353,15 +2342,13 @@ function submitResponse_(data, payloadHash, envelope) {
     if (!durableIntentRow) throw new Error('Write-ahead intent was not persisted.');
     const completedResult = applyPendingIntent_(spreadsheet, durableIntentRow);
     const completedRow = findUniqueRow_(idempotencySheet, 'idempotencyKey', data.idempotencyKey);
-    confirmationDeliveryId = trySynchronizeConfirmationEmail_(spreadsheet, completedRow);
+    trySynchronizeConfirmationEmail_(spreadsheet, completedRow);
     return completedResult;
   });
-  // Provider I/O is deliberately outside the RSVP ScriptLock. A mail/config
-  // failure is isolated from the already durable RSVP and never changes the
-  // successful API result returned to the guest.
-  if (confirmationDeliveryId) {
-    tryProcessConfirmationEmail_(confirmationDeliveryId);
-  }
+  // The durable outbox is processed by the existing one-minute trigger.
+  // Do not delay the successful HTTP response with provider I/O or another
+  // ScriptLock: a slow mail attempt could otherwise hide a committed RSVP
+  // behind the Worker's response timeout.
   return result;
 }
 
@@ -2775,9 +2762,13 @@ function inspectSubmitIntentState_(spreadsheet, intent) {
   else throw new Error('Invitation is neither the authenticated base, prepared nor target state.');
 
   const responseSheet = spreadsheet.getSheetByName(SHEETS_.responses);
-  const responseRow = findUniqueRow_(responseSheet, 'householdId', intent.householdId);
-  const responseById = findUniqueRow_(responseSheet, 'responseId', intent.response.responseId);
-  const responseByReceipt = findUniqueRow_(responseSheet, 'receiptNumber', intent.response.receiptNumber);
+  // These identity checks share one fresh read of the same sheet. This
+  // snapshot belongs only to this inspection; every post-flush inspection
+  // reads again so recovery never validates stale, pre-write data.
+  const responseRows = readAllObjectRows_(responseSheet);
+  const responseRow = findUniqueSnapshotRow_(responseSheet, responseRows, 'householdId', intent.householdId);
+  const responseById = findUniqueSnapshotRow_(responseSheet, responseRows, 'responseId', intent.response.responseId);
+  const responseByReceipt = findUniqueSnapshotRow_(responseSheet, responseRows, 'receiptNumber', intent.response.receiptNumber);
   for (const identityRow of [responseById, responseByReceipt]) {
     if (identityRow && identityRow.values.householdId !== intent.householdId) {
       throw new Error('Intent response identity belongs to another household.');
@@ -2817,8 +2808,9 @@ function inspectSubmitIntentState_(spreadsheet, intent) {
   });
 
   const auditSheet = spreadsheet.getSheetByName(SHEETS_.audit);
-  const auditByKey = findUniqueRow_(auditSheet, 'idempotencyKey', intent.idempotencyKey);
-  const auditById = findUniqueRow_(auditSheet, 'auditId', intent.audit.auditId);
+  const auditRows = readAllObjectRows_(auditSheet);
+  const auditByKey = findUniqueSnapshotRow_(auditSheet, auditRows, 'idempotencyKey', intent.idempotencyKey);
+  const auditById = findUniqueSnapshotRow_(auditSheet, auditRows, 'auditId', intent.audit.auditId);
   if (auditByKey && auditById && auditByKey.rowNumber !== auditById.rowNumber) {
     throw new Error('Intent audit identities point to different rows.');
   }
@@ -3310,6 +3302,18 @@ function assertSchema_(spreadsheet) {
 
 function findUniqueRow_(sheet, columnName, expectedValue) {
   const matches = findRows_(sheet, columnName, expectedValue);
+  if (matches.length > 1) {
+    throw new Error(`${sheet.getName()}.${columnName} contains duplicate values.`);
+  }
+  return matches[0] || null;
+}
+
+function findUniqueSnapshotRow_(sheet, rows, columnName, expectedValue) {
+  if (!HEADERS_[sheet.getName()].includes(columnName)) {
+    throw new Error(`Unknown ${sheet.getName()} column ${columnName}.`);
+  }
+  const expected = String(expectedValue);
+  const matches = rows.filter((row) => String(row.values[columnName]) === expected);
   if (matches.length > 1) {
     throw new Error(`${sheet.getName()}.${columnName} contains duplicate values.`);
   }

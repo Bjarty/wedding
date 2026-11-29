@@ -309,6 +309,13 @@ rijnummers, en schrijft in deze volgorde:
 6. geauthenticeerd `responseJson` plus `completionMac`, flush en readback;
 7. `status=completed` als enige completion-commitpointer, flush en readback.
 
+Binnen één readback gebruikt de writer één verse `Responses`-snapshot voor
+de huishouden-, response-ID- en ontvangstnummercontroles, en één verse
+`Audit`-snapshot voor beide auditidentiteiten. Een volgende readback leest
+opnieuw uit Sheets: er wordt nooit over een schrijf-/flushgrens heen gecachet.
+Dit beperkt Sheets-aanroepen zonder de herstel- of duplicaatcontroles te
+versoepelen. De regressietest bevat 32 synthetische groepen met 53 personen.
+
 Een gemengde maar herkenbare basis-/doelstaat wordt deterministisch afgemaakt.
 Een onbekende waarde, ongeldige MAC, dubbele/conflicterende Audit of revision
 nieuwer dan het intentdoel faalt gesloten zonder terugrollen. Er kan maximaal
@@ -343,11 +350,21 @@ de eerste duurzaam vastgelegde providerpoging (`firstAttemptAt`): een nog nooit
 geprobeerd `queued` item verloopt dus niet door ontbrekende providerconfiguratie.
 Automatische vervolgverzending blijft binnen dat venster; daarna gaat een
 onopgelost item naar `manual_review` in plaats van mogelijk dubbel te verzenden. De outbox
-blijft na de request duurzaam bestaan. De submit probeert het item na vrijgave
-van `ScriptLock`
-direct te verzenden; de éénminuuttrigger
-`processConfirmationEmailOutbox()` verwerkt retries en achtergebleven items.
+blijft na de request duurzaam bestaan. De submit retourneert na duurzame
+opslag en enqueue; hij wacht niet op Resend. De bestaande éénminuuttrigger
+`processConfirmationEmailOutbox()` verzorgt zowel de eerste verzendpoging als
+retries en achtergebleven items. De mail wordt in de eerstvolgende minutenronde
+aangeboden; aflevering kan door Google, de wachtrij of de mailprovider langer duren.
 Het Workercontract en de Workerconfiguratie veranderen hierdoor niet.
+
+Controleer vóór publicatie van deze writer dat precies één actieve tijdtrigger
+voor `processConfirmationEmailOutbox()` bestaat en elke minuut draait. Publiceer
+de nieuwe versie op dezelfde web-appimplementatie; bestaande Sheetgegevens,
+secrets, activeringsgrens en flags blijven behouden. Controleer daarna de
+opslagbevestiging direct en de outboxaflevering bij de eerstvolgende trigger.
+Bij een ontbrekende of falende trigger blijven mails duurzaam in de outbox;
+zet geen rijen handmatig op `sent` en maak geen nieuwe RSVP om verzending af te
+dwingen. Herstel de trigger en laat de bestaande outboxroutine verdergaan.
 
 Bij een nieuwere RSVP-revisie zet de writer oudere nog niet verzonden
 `queued`/`retry`-mail voor hetzelfde huishouden op `manual_review` met reden

@@ -294,33 +294,12 @@ if (!confirmationCopy.states.demoReceiptHelper.includes('geen e-mail verstuurd')
   errors.push('rsvp.states.demoReceiptHelper must never promise an email');
 }
 if (
-  !confirmationCopy.form.privacyMessage.includes('uit je RSVP alleen je e-mailadres en bevestigingsnummer') ||
-  !confirmationCopy.form.privacyMessage.includes('Aanwezigheid, maaltijdkeuzes en je vrije bericht worden niet meegestuurd') ||
-  !confirmationCopy.form.privacyMessage.includes('verzendmetadata, het onderwerp en de inhoud')
-) {
-  errors.push('rsvp.form.privacyMessage must accurately scope RSVP fields and necessary mail metadata');
-}
-if (
   !confirmationCopy.form.emailConfirmationDemoNote.includes('alleen tijdelijk in dit tabblad') ||
   !confirmationCopy.form.emailConfirmationDemoNote.includes('geen e-mail verstuurd') ||
   confirmationCopy.form.emailConfirmationDemoNote.includes(siteContent.event.rsvpDeadline.display) ||
   confirmationCopy.form.emailConfirmationDemoNote.includes('persoonlijke uitnodigingslink')
 ) {
   errors.push('rsvp.form.emailConfirmationDemoNote must describe only local temporary demo behavior');
-}
-if (
-  !confirmationCopy.form.privacyEmailDisabledMessage.includes('nog geen automatische bevestigingsmail') ||
-  !confirmationCopy.form.privacyEmailDisabledMessage.includes('niet met een maildienst gedeeld') ||
-  confirmationCopy.form.privacyEmailDisabledMessage.includes('verzendmetadata')
-) {
-  errors.push('rsvp.form.privacyEmailDisabledMessage must describe the disabled mail path truthfully');
-}
-if (
-  !confirmationCopy.form.demoPrivacyMessage.includes('alleen tijdelijk in dit tabblad') ||
-  !confirmationCopy.form.demoPrivacyMessage.includes('niet naar Google Sheets of een maildienst') ||
-  !confirmationCopy.form.demoPrivacyMessage.includes('geen e-mail verstuurd')
-) {
-  errors.push('rsvp.form.demoPrivacyMessage must describe local-only storage and no external processing');
 }
 if (/bevestigingsnummer[^.]{0,80}(?:aanpassen|wijzigen)/iu.test(confirmationCopy.states.receiptAccessHelper)) {
   errors.push('rsvp.states.receiptAccessHelper must not imply that the confirmation number grants access');

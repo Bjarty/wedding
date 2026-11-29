@@ -32,18 +32,6 @@ export const getEmailConfirmationNote = (
     : rsvp.form.emailConfirmationDisabledNote;
 };
 
-export const getPrivacyMessage = (
-  rsvp: RsvpContent,
-  options: ConfirmationCopyOptions,
-): string => {
-  if (options.demo) return rsvp.form.demoPrivacyMessage;
-  const message = options.confirmationEmailEnabled
-    ? rsvp.form.privacyMessage
-    : rsvp.form.privacyEmailDisabledMessage;
-  if (!options.nameLookup) return message;
-  return `${message} ${rsvp.form.namePrivacyMessage}`;
-};
-
 export const getReceiptHelperText = (
   rsvp: RsvpContent,
   options: ReceiptCopyOptions,

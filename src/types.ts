@@ -257,11 +257,6 @@ export interface SiteContent {
       messageHelper: string;
       submitLabel: string;
       updateLabel: string;
-      privacyHeading: string;
-      privacyMessage: string;
-      privacyEmailDisabledMessage: string;
-      demoPrivacyMessage: string;
-      namePrivacyMessage: string;
     };
     states: {
       loading: string;

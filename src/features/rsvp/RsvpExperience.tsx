@@ -18,7 +18,6 @@ import NameSearchEntry from '../../components/NameSearchEntry';
 import { resolveHousehold, RsvpApiError, submitRsvp } from './api';
 import {
   getEmailConfirmationNote,
-  getPrivacyMessage,
   getReceiptHelperText,
 } from './confirmationEmailCopy';
 import type { RsvpConfig } from './config';
@@ -873,19 +872,6 @@ export default function RsvpExperience({
             </p>
           )}
         </div>
-
-        <details className="rounded-2xl border border-stone-dark/15 bg-white/45 px-5 py-4">
-          <summary className="cursor-pointer font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold">
-            {rsvp.form.privacyHeading}
-          </summary>
-          <p className="mt-3 text-sm leading-relaxed text-stone-dark/70">
-            {getPrivacyMessage(rsvp, {
-              confirmationEmailEnabled: config.confirmationEmailEnabled,
-              demo,
-              nameLookup: usesNameSelection,
-            })}
-          </p>
-        </details>
 
         {receiptNumber !== null && (
           <div className="rounded-2xl border border-gold/30 bg-gold/10 px-5 py-4 text-center">

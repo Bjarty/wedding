@@ -3,7 +3,6 @@ import test from 'node:test';
 import { siteContent } from '../../content/siteContent';
 import {
   getEmailConfirmationNote,
-  getPrivacyMessage,
   getReceiptHelperText,
 } from './confirmationEmailCopy';
 
@@ -78,33 +77,6 @@ test('de demonstratie belooft nooit mail of live toegang', () => {
   assert.doesNotMatch(demo, /persoonlijke uitnodigingslink/u);
 });
 
-test('privacyteksten onderscheiden live verzending van lokale demodata', () => {
-  assert.match(rsvp.form.privacyMessage, /uit je RSVP alleen je e-mailadres en bevestigingsnummer/u);
-  assert.match(rsvp.form.privacyMessage, /Aanwezigheid, maaltijdkeuzes en je vrije bericht worden niet meegestuurd/u);
-  assert.match(rsvp.form.privacyMessage, /verzendmetadata, het onderwerp en de inhoud/u);
-
-  assert.match(rsvp.form.privacyEmailDisabledMessage, /nog geen automatische bevestigingsmail/u);
-  assert.match(rsvp.form.privacyEmailDisabledMessage, /niet met een maildienst gedeeld/u);
-  assert.doesNotMatch(rsvp.form.privacyEmailDisabledMessage, /verzendmetadata/u);
-
-  assert.match(rsvp.form.demoPrivacyMessage, /alleen tijdelijk in dit tabblad/u);
-  assert.match(rsvp.form.demoPrivacyMessage, /niet naar Google Sheets of een maildienst/u);
-  assert.match(rsvp.form.demoPrivacyMessage, /geen e-mail verstuurd/u);
-
-  assert.equal(getPrivacyMessage(rsvp, {
-    confirmationEmailEnabled: true,
-    demo: false,
-  }), rsvp.form.privacyMessage);
-  assert.equal(getPrivacyMessage(rsvp, {
-    confirmationEmailEnabled: false,
-    demo: false,
-  }), rsvp.form.privacyEmailDisabledMessage);
-  assert.equal(getPrivacyMessage(rsvp, {
-    confirmationEmailEnabled: true,
-    demo: true,
-  }), rsvp.form.demoPrivacyMessage);
-});
-
 test('naamgebaseerde RSVP verwijst voor wijzigingen alleen naar zoeken op naam', () => {
   for (const confirmationEmailEnabled of [true, false]) {
     const options = { confirmationEmailEnabled, demo: false, nameLookup: true };
@@ -115,9 +87,5 @@ test('naamgebaseerde RSVP verwijst voor wijzigingen alleen naar zoeken op naam',
     const receipt = getReceiptHelperText(rsvp, { ...options, email: 'gast@example.test' });
     assert.match(receipt, /[Zz]oek opnieuw op je naam/u);
     assert.doesNotMatch(receipt, /persoonlijke code|uitnodigingslink|XXX-XXX/u);
-    const privacy = getPrivacyMessage(rsvp, options);
-    assert.match(privacy, /zonder identiteitscontrole/u);
-    assert.match(privacy, /bekijken en wijzigen/u);
-    assert.doesNotMatch(privacy, /alleen worden bekeken door/u);
   }
 });

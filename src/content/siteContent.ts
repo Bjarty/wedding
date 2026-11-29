@@ -433,11 +433,6 @@ export const siteContent = {
       messageHelper: 'Wil je nog iets aan ons kwijt? Deel hier alleen informatie die nodig is voor onze bruiloft.',
       submitLabel: 'Reactie versturen',
       updateLabel: 'Wijzigingen opslaan',
-      privacyHeading: 'Wat we met je gegevens doen',
-      privacyMessage: 'We gebruiken je naam, aanwezigheid, maaltijdkeuze, e-mailadres en een eventueel bericht alleen om onze bruiloft te organiseren. Voor de automatische bevestigingsmail delen we uit je RSVP alleen je e-mailadres en bevestigingsnummer met onze maildienst. Aanwezigheid, maaltijdkeuzes en je vrije bericht worden niet meegestuurd. De maildienst verwerkt daarnaast noodzakelijke verzendmetadata, het onderwerp en de inhoud van de bevestigingsmail. Lisette, Bjarty en de mensen die onze RSVP beheren gebruiken deze gegevens voor de organisatie. We verwijderen de RSVP-gegevens uiterlijk 1 augustus 2027. Heb je een vraag over je gegevens of wil je ze inzien of corrigeren? Mail rsvp@lisetteenbjarty.nl.',
-      privacyEmailDisabledMessage: 'We gebruiken je naam, aanwezigheid, maaltijdkeuze, e-mailadres en een eventueel bericht alleen om onze bruiloft te organiseren. Er wordt nog geen automatische bevestigingsmail verstuurd en je RSVP-gegevens worden daarom niet met een maildienst gedeeld. Lisette, Bjarty en de mensen die onze RSVP beheren gebruiken deze gegevens voor de organisatie. We verwijderen de RSVP-gegevens uiterlijk 1 augustus 2027. Heb je een vraag over je gegevens of wil je ze inzien of corrigeren? Mail rsvp@lisetteenbjarty.nl.',
-      demoPrivacyMessage: 'In deze lokale demonstratie wordt je testdata alleen tijdelijk in dit tabblad bewaard. De testdata wordt niet naar Google Sheets of een maildienst gestuurd en er wordt geen e-mail verstuurd.',
-      namePrivacyMessage: 'De RSVP is toegankelijk door op een naam te zoeken en een groep te kiezen, zonder identiteitscontrole. Iemand die een naam uit jullie groep kent, kan daardoor ook jullie reactie bekijken en wijzigen. Deel hier geen gevoelige informatie.',
     },
     states: {
       loading: 'We halen jullie uitnodiging op…',

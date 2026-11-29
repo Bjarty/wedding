@@ -174,6 +174,8 @@ export default function RsvpExperience({
   const [errors, setErrors] = useState<DraftErrors>(emptyErrors);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [busy, setBusy] = useState<'resolve' | 'submit' | null>(null);
+  const [submitPhase, setSubmitPhase] = useState<'security' | 'saving' | null>(null);
+  const [submitTakingLonger, setSubmitTakingLonger] = useState(false);
   const [revision, setRevision] = useState(0);
   const [receiptNumber, setReceiptNumber] = useState<string | null>(null);
   const [hasSavedRsvp, setHasSavedRsvp] = useState(false);
@@ -206,6 +208,13 @@ export default function RsvpExperience({
     const timer = window.setTimeout(() => setRetryAfterSeconds(0), retryAfterSeconds * 1_000);
     return () => window.clearTimeout(timer);
   }, [retryAfterSeconds]);
+
+  useEffect(() => {
+    setSubmitTakingLonger(false);
+    if (submitPhase === null) return;
+    const timer = window.setTimeout(() => setSubmitTakingLonger(true), 8_000);
+    return () => window.clearTimeout(timer);
+  }, [submitPhase]);
 
   useEffect(() => {
     if (!autoFocusHeading || loadState !== 'ready') return;
@@ -446,7 +455,7 @@ export default function RsvpExperience({
 
     const container = turnstileContainerRef.current;
     if (container === null) {
-      setNotice({ kind: 'submit-error', message: rsvp.states.submitError });
+      setNotice({ kind: 'submit-error', message: rsvp.states.securityError });
       return;
     }
 
@@ -468,19 +477,24 @@ export default function RsvpExperience({
     operationInProgress.current = true;
     const currentRun = ++runId.current;
     setBusy('submit');
+    setSubmitPhase('security');
     setNotice(null);
+    let requestStarted = false;
     try {
       const turnstileToken = await activeServices.requestTurnstileToken(
         container,
         config.turnstileSiteKey,
         'rsvp_submit',
       );
+      if (!mounted.current || currentRun !== runId.current) return;
       const payload: SubmitPayload = {
         credential: activeCredential,
         idempotencyKey: pendingSubmission.current.idempotencyKey,
         ...submission,
         turnstileToken,
       };
+      setSubmitPhase('saving');
+      requestStarted = true;
       const result = await activeServices.submitRsvp(config.apiBaseUrl, payload);
       if (!mounted.current || currentRun !== runId.current) return;
 
@@ -522,15 +536,24 @@ export default function RsvpExperience({
         }
       } else if (code === 'VALIDATION_FAILED') {
         setNotice({ kind: 'validation', message: rsvp.states.validationError });
+      } else if (code === 'CHALLENGE_FAILED') {
+        setNotice({ kind: 'submit-error', message: rsvp.states.securityError });
       } else {
         setNotice({
           kind: navigator.onLine ? 'submit-error' : 'offline',
-          message: navigator.onLine ? rsvp.states.submitError : rsvp.states.offline,
+          // A timeout or lost connection after sending does not reveal whether
+          // Google committed the write. Retain the same pending key for retry.
+          message: requestStarted
+            ? rsvp.states.submitError
+            : (navigator.onLine ? rsvp.states.securityError : rsvp.states.offline),
         });
       }
     } finally {
       operationInProgress.current = false;
-      if (mounted.current && currentRun === runId.current) setBusy(null);
+      if (mounted.current && currentRun === runId.current) {
+        setBusy(null);
+        setSubmitPhase(null);
+      }
     }
   };
 
@@ -899,7 +922,7 @@ export default function RsvpExperience({
           {busy === 'submit' ? (
             <>
               <LoaderCircle aria-hidden="true" className="h-5 w-5 motion-safe:animate-spin" />
-              {rsvp.states.submitting}
+              {submitPhase === 'security' ? rsvp.states.securityChecking : rsvp.states.submitting}
             </>
           ) : busy === 'resolve' ? (
             <>
@@ -914,6 +937,16 @@ export default function RsvpExperience({
             rsvp.form.submitLabel
           )}
         </button>
+        <p
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+          className="min-h-16 text-center text-sm leading-relaxed text-stone-dark/70"
+        >
+          {busy === 'submit' && (submitPhase === 'security'
+            ? (submitTakingLonger ? rsvp.states.securitySlow : rsvp.states.securityChecking)
+            : (submitTakingLonger ? rsvp.states.submittingSlow : rsvp.states.submitting))}
+        </p>
       </form>
     </motion.div>
   );

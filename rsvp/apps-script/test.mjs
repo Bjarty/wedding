@@ -3,6 +3,7 @@ import { createHash, createHmac, randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { runWorkerWriterIntegration } from './worker-integration.test.mjs';
 
 const scriptPath = fileURLToPath(new URL('./Code.gs', import.meta.url));
 const source = readFileSync(scriptPath, 'utf8');
@@ -1092,6 +1093,14 @@ const makeEmailSubmit = (revision, email, idempotencyKeyValue = randomUUID()) =>
   message: 'PRIVE BERICHT DAT NOOIT IN DE MAIL MAG STAAN',
 });
 
+// A background delivery is a separate execution from the guest's submit.
+// Target one item for provider-state unit tests; public trigger runs below
+// additionally cover reconciliation, batches and retries.
+const processQueuedEmailFor = (key) => {
+  context.__queuedEmailDeliveryId = rowsMatching('EmailOutbox', 'idempotencyKey', key)[0].values.deliveryId;
+  return hostValue(run('processOneConfirmationEmail_(__queuedEmailDeliveryId)'));
+};
+
 const firstEmailKey = randomUUID();
 const firstEmailData = makeEmailSubmit(0, '=gast.mail@example.nl', firstEmailKey);
 const firstProviderId = randomUUID();
@@ -1099,6 +1108,11 @@ queueUrlFetchResponse(200, { id: firstProviderId });
 const firstEmailSubmit = post(makeEnvelope('submit', firstEmailData));
 assert.equal(firstEmailSubmit.ok, true);
 assert.equal(firstEmailSubmit.data.revision, 1);
+assert.equal(urlFetch.requests.length, 0, 'Saving an RSVP must not wait for the mail provider');
+assert.equal(rowsMatching('EmailOutbox', 'idempotencyKey', firstEmailKey)[0].values.status, 'queued');
+assert.deepEqual(post(makeEnvelope('submit', firstEmailData)).data, firstEmailSubmit.data);
+assert.equal(urlFetch.requests.length, 0, 'An identical retry must also leave delivery to the trigger');
+processQueuedEmailFor(firstEmailKey);
 assert.equal(urlFetch.requests.length, 1);
 let emailOutboxRows = rowsMatching('EmailOutbox', 'idempotencyKey', firstEmailKey);
 assert.equal(emailOutboxRows.length, 1);
@@ -1165,6 +1179,8 @@ queueUrlFetchResponse(200, { id: randomUUID() });
 const updateEmailSubmit = post(makeEnvelope('submit', updateEmailData));
 assert.equal(updateEmailSubmit.data.revision, 2);
 assert.equal(updateEmailSubmit.data.receiptNumber, firstEmailSubmit.data.receiptNumber);
+assert.equal(urlFetch.requests.length, 1);
+processQueuedEmailFor(updateEmailKey);
 assert.equal(urlFetch.requests.length, 2);
 assert.equal(rowsMatching('EmailOutbox', 'idempotencyKey', updateEmailKey)[0].values.status, 'sent');
 
@@ -1253,6 +1269,8 @@ const retryEmailKey = randomUUID();
 urlFetch.responses.push(new Error('Injected provider network failure'));
 const retryEmailSubmit = post(makeEnvelope('submit', makeEmailSubmit(6, 'retry@example.nl', retryEmailKey)));
 assert.equal(retryEmailSubmit.ok, true);
+assert.equal(rowsMatching('EmailOutbox', 'idempotencyKey', retryEmailKey)[0].values.status, 'queued');
+processQueuedEmailFor(retryEmailKey);
 assert.equal(rowsMatching('EmailOutbox', 'idempotencyKey', retryEmailKey)[0].values.status, 'retry');
 const retryProviderKey = urlFetch.requests.at(-1).options.headers['Idempotency-Key'];
 testNowMilliseconds += 61000;
@@ -1274,6 +1292,7 @@ assert.equal(post(makeEnvelope(
   'submit',
   makeEmailSubmit(7, 'provider-concurrent@example.nl', concurrentConflictEmailKey),
 )).ok, true);
+processQueuedEmailFor(concurrentConflictEmailKey);
 assert.equal(
   rowsMatching('EmailOutbox', 'idempotencyKey', concurrentConflictEmailKey)[0].values.status,
   'retry',
@@ -1296,6 +1315,7 @@ assert.equal(post(makeEnvelope(
   'submit',
   makeEmailSubmit(8, 'provider-invalid@example.nl', invalidConflictEmailKey),
 )).ok, true);
+processQueuedEmailFor(invalidConflictEmailKey);
 const invalidConflictRow = rowsMatching(
   'EmailOutbox',
   'idempotencyKey',
@@ -1321,6 +1341,7 @@ assert.equal(post(makeEnvelope(
   'submit',
   makeEmailSubmit(9, 'concurrent@example.nl', concurrencyEmailKey),
 )).ok, true);
+processQueuedEmailFor(concurrencyEmailKey);
 testNowMilliseconds += 61000;
 context.__deliveryId = rowsMatching('EmailOutbox', 'idempotencyKey', concurrencyEmailKey)[0]
   .values.deliveryId;
@@ -1339,6 +1360,7 @@ assert.equal(post(makeEnvelope(
   'submit',
   makeEmailSubmit(10, 'manual@example.nl', permanentEmailKey),
 )).ok, true);
+processQueuedEmailFor(permanentEmailKey);
 assert.equal(
   rowsMatching('EmailOutbox', 'idempotencyKey', permanentEmailKey)[0].values.status,
   'manual_review',
@@ -1352,6 +1374,7 @@ assert.equal(post(makeEnvelope(
   'submit',
   makeEmailSubmit(11, 'tamper@example.nl', tamperEmailKey),
 )).ok, true);
+processQueuedEmailFor(tamperEmailKey);
 testNowMilliseconds += 61000;
 const tamperRow = rowsMatching('EmailOutbox', 'idempotencyKey', tamperEmailKey)[0];
 const recipientColumn = outboxSheet.rows[0].indexOf('recipientEmail') + 1;
@@ -1371,6 +1394,7 @@ assert.equal(post(makeEnvelope(
   'submit',
   makeEmailSubmit(12, 'ambiguity@example.nl', ambiguityEmailKey),
 )).ok, true);
+processQueuedEmailFor(ambiguityEmailKey);
 const ambiguityRow = rowsMatching('EmailOutbox', 'idempotencyKey', ambiguityEmailKey)[0];
 const beforeAmbiguityCutoff = testNowMilliseconds;
 testNowMilliseconds = Date.parse(ambiguityRow.values.firstAttemptAt) + (24 * 60 * 60 * 1000) + 1;
@@ -1424,6 +1448,7 @@ queueUrlFetchResponse(500, { name: 'internal_server_error' });
 assert.equal(post(makeEnvelope('submit', makeSingleGuestEmailSubmit(
   supersedeAccessCodeHash, 'guest_supersede', 0, 'fout@example.nl', supersededWrongKey,
 ))).ok, true);
+processQueuedEmailFor(supersededWrongKey);
 assert.equal(rowsMatching('EmailOutbox', 'idempotencyKey', supersededWrongKey)[0].values.status, 'retry');
 
 const supersededNewKey = randomUUID();
@@ -1431,6 +1456,7 @@ queueUrlFetchResponse(500, { name: 'internal_server_error' });
 assert.equal(post(makeEnvelope('submit', makeSingleGuestEmailSubmit(
   supersedeAccessCodeHash, 'guest_supersede', 1, 'nieuw@example.nl', supersededNewKey,
 ))).ok, true);
+processQueuedEmailFor(supersededNewKey);
 assert.equal(rowsMatching('EmailOutbox', 'idempotencyKey', supersededWrongKey)[0].values.status, 'manual_review');
 assert.equal(rowsMatching('EmailOutbox', 'idempotencyKey', supersededWrongKey)[0].values.lastErrorCode, 'superseded');
 assert.equal(rowsMatching('EmailOutbox', 'idempotencyKey', supersededNewKey)[0].values.status, 'retry');
@@ -1476,6 +1502,7 @@ queueUrlFetchResponse(500, { name: 'internal_server_error' });
 assert.equal(post(makeEnvelope('submit', makeSingleGuestEmailSubmit(
   abandonedAccessCodeHash, 'guest_abandoned', 0, 'oud@example.nl', abandonedOldKey,
 ))).ok, true);
+processQueuedEmailFor(abandonedOldKey);
 testNowMilliseconds += 61000;
 context.__abandonedDeliveryId = rowsMatching('EmailOutbox', 'idempotencyKey', abandonedOldKey)[0]
   .values.deliveryId;
@@ -1486,6 +1513,7 @@ queueUrlFetchResponse(500, { name: 'internal_server_error' });
 assert.equal(post(makeEnvelope('submit', makeSingleGuestEmailSubmit(
   abandonedAccessCodeHash, 'guest_abandoned', 1, 'actueel@example.nl', abandonedNewKey,
 ))).ok, true);
+processQueuedEmailFor(abandonedNewKey);
 assert.equal(rowsMatching('EmailOutbox', 'idempotencyKey', abandonedOldKey)[0].values.status, 'sending');
 const requestsBeforeAbandonedReconcile = urlFetch.requests.length;
 testNowMilliseconds += 61000;
@@ -1820,6 +1848,7 @@ properties.set('CONFIRMATION_EMAIL_ACTIVATED_AT', new FixedDate(TEST_NOW_MILLISE
 queueUrlFetchResponse(200, { id: randomUUID() });
 const eveningNameSubmit = post(makeEnvelope('submit', eveningNameData));
 assert.equal(eveningNameSubmit.ok, true);
+processQueuedEmailFor(eveningNameData.idempotencyKey);
 const nameMail = rowsMatching('EmailOutbox', 'idempotencyKey', eveningNameData.idempotencyKey)[0];
 assert.equal(nameMail.values.templateVersion, 'rsvp_confirmation_names_v2');
 const nameEmailPayload = JSON.parse(urlFetch.requests.at(-1).options.payload);
@@ -1837,6 +1866,7 @@ const legacyOnlyMailData = { tokenHash, idempotencyKey: randomUUID(), revision: 
   attending: true, guests: [{ guestId: 'legacy_name_test_guest', attending: true, mealChoice: 'fish' }],
   email: 'legacy-gast@example.test' };
 assert.equal(post(makeEnvelope('submit', legacyOnlyMailData)).ok, true);
+processQueuedEmailFor(legacyOnlyMailData.idempotencyKey);
 const legacyOnlyOutbox = rowsMatching('EmailOutbox', 'idempotencyKey', legacyOnlyMailData.idempotencyKey)[0];
 assert.equal(legacyOnlyOutbox.values.templateVersion, 'rsvp_confirmation_v1');
 assert.match(JSON.parse(urlFetch.requests.at(-1).options.payload).text, /persoonlijke huishoudcode/u);
@@ -1867,6 +1897,60 @@ properties.set('RSVP_SHEET_CLEAR_CONFIRMATION', namedClearPreview.confirmationVa
 run('clearRsvpSheetDataWithConfirmation()');
 assert.equal(rosterSheet.getLastRow(), 1);
 assert.equal(directorySheet.getLastRow(), 1);
+
+// Production-sized synthetic roster: keep reads bounded without caching any
+// snapshot across a write/readback boundary. Earlier fault-injection tests
+// still exercise every durable checkpoint and reject tampered target state.
+testNowMilliseconds = TEST_NOW_MILLISECONDS;
+properties.set('RSVP_CLOSE_AT', '2026-08-28T00:00:00Z');
+const performanceRoster = Array.from({ length: 32 }, (_, index) => {
+  const householdId = `perf_${String(index).padStart(2, '0')}`;
+  const suffix = String.fromCharCode(65 + Math.floor(index / 26), 65 + index % 26);
+  return Array.from({ length: index < 21 ? 2 : 1 }, (_, person) => [
+    householdId, `${householdId}_p${person + 1}`, `Voorbeeld ${suffix} ${person === 0 ? 'Eerste' : 'Tweede'}`,
+    'Testfamilie', 'day', true, '',
+  ]);
+}).flat();
+setRosterRows(performanceRoster);
+assert.equal(performanceRoster.length, 53);
+assert.equal(hostValue(run('importGuestRoster()')).readyGroups, 32);
+properties.set('NAME_LOOKUP_ENABLED', 'true');
+properties.set('RSVP_CLOSE_AT', '2099-01-01T00:00:00+01:00');
+tickTestClock(); // Include the separate invitation timestamp durability boundary.
+const performanceSubmitData = {
+  nameHouseholdId: 'perf_00', idempotencyKey: randomUUID(), revision: 0, attending: true,
+  guests: [
+    { guestId: 'perf_00_p1', attending: true, mealChoice: 'fish' },
+    { guestId: 'perf_00_p2', attending: false },
+  ],
+};
+resetSheetReadMetrics();
+const performanceSubmit = post(makeEnvelope('submit', performanceSubmitData));
+assert.equal(performanceSubmit.ok, true);
+const performanceReads = Object.fromEntries(sheetReadMetrics.getValues);
+assert.ok(performanceReads.Responses <= 8, JSON.stringify(performanceReads));
+assert.ok(performanceReads.Audit <= 6, JSON.stringify(performanceReads));
+assert.ok(Object.values(performanceReads).reduce((sum, count) => sum + count, 0) <= 44,
+  JSON.stringify(performanceReads));
+assert.deepEqual(post(makeEnvelope('submit', performanceSubmitData)).data, performanceSubmit.data);
+const performanceReopened = post(makeEnvelope('resolve', { nameHouseholdId: 'perf_00' }));
+assert.equal(performanceReopened.data.currentRsvp.revision, 1);
+tickTestClock();
+const performanceUpdated = post(makeEnvelope('submit', {
+  ...performanceSubmitData, idempotencyKey: randomUUID(), revision: 1,
+  guests: [
+    { guestId: 'perf_00_p1', attending: true, mealChoice: 'vegan' },
+    { guestId: 'perf_00_p2', attending: true, mealChoice: 'meat' },
+  ],
+}));
+assert.equal(performanceUpdated.data.revision, 2);
+assert.equal(performanceUpdated.data.receiptNumber, performanceSubmit.data.receiptNumber);
+assert.equal(rowsMatching('Responses', 'householdId', 'perf_00').length, 1);
+
+await runWorkerWriterIntegration({
+  post, properties, rowsMatching, tickTestClock, now: () => testNowMilliseconds,
+  resetUrlFetch, queueUrlFetchResponse,
+});
 
 const manifest = JSON.parse(readFileSync(fileURLToPath(new URL('./appsscript.json', import.meta.url)), 'utf8'));
 assert.equal(manifest.oauthScopes.some((scope) => /gmail|mail\.google/u.test(scope)), false);

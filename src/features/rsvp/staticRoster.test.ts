@@ -110,23 +110,44 @@ test('de aangevulde lijst behoudt de oorspronkelijke groeps- en persoons-IDs, oo
     const householdId = `rsvp_g${String(index + 1).padStart(3, '0')}`;
     const group = publicRsvpRoster.groups.find((candidate) => candidate.householdId === householdId);
     assert.ok(group, `Bestaande groep ${householdId} ontbreekt`);
-    assert.deepEqual(group.guests, names.map((firstName, person) => ({
+    assert.deepEqual(group.guests.slice(0, names.length), names.map((firstName, person) => ({
       guestId: `${householdId}_p${String(person + 1).padStart(2, '0')}`,
       firstName,
     })));
+    // Martin was added later to this unanswered group; the original two
+    // identities remain above and the new membership is checked separately.
+    assert.equal(group.guests.length, names.length + (householdId === 'rsvp_g022' ? 1 : 0));
   }
   const newGroups = publicRsvpRoster.groups.filter((group) => Number(group.householdId.slice(-3)) > 36);
   assert.deepEqual(newGroups.map((group) => group.householdId), Array.from({ length: 21 }, (_, index) =>
     `rsvp_g${String(index + 37).padStart(3, '0')}`));
 });
 
-test('de bevestigde indeling bevat 51 daggasten en 37 avondgasten zonder maaltijdbeleid te verwisselen', () => {
+test('Martin sluit met een nieuw persoons-ID aan bij de bestaande groep van Bernadette en Diego', () => {
+  const group = publicRsvpRoster.groups.find((candidate) => candidate.householdId === 'rsvp_g022');
+  assert.ok(group);
+  assert.deepEqual(group.guests, [
+    { guestId: 'rsvp_g022_p01', firstName: 'Bernadette' },
+    { guestId: 'rsvp_g022_p02', firstName: 'Diego' },
+    { guestId: 'rsvp_g022_p03', firstName: 'Martin' },
+  ]);
+  assert.deepEqual(group.familyNames, ['Garcia', 'Joossen']);
+  assert.equal(group.invitationVariant, 'day');
+  for (const query of ['Martin', 'Martin Garcia', 'Martin Joossen']) {
+    assert.deepEqual(searchStaticRoster(query), {
+      matches: [{ householdId: 'rsvp_g022', displayName: 'Bernadette & Diego & Martin — Garcia / Joossen' }],
+      tooMany: false,
+    });
+  }
+});
+
+test('de bevestigde indeling bevat 52 daggasten en 37 avondgasten zonder maaltijdbeleid te verwisselen', () => {
   assert.equal(publicRsvpRoster.groups.length, 57);
   for (const group of publicRsvpRoster.groups) {
     const number = Number(group.householdId.slice(-3));
     assert.equal(group.invitationVariant, number <= 30 || number === 32 ? 'day' : 'evening');
   }
-  for (const [variant, expectedGroups, expectedPeople] of [['day', 31, 51], ['evening', 26, 37]] as const) {
+  for (const [variant, expectedGroups, expectedPeople] of [['day', 31, 52], ['evening', 26, 37]] as const) {
     const groups = publicRsvpRoster.groups.filter((group) => group.invitationVariant === variant);
     assert.equal(groups.length, expectedGroups);
     assert.equal(groups.reduce((sum, group) => sum + group.guests.length, 0), expectedPeople);

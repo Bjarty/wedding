@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { parseStaticRoster, searchStaticRoster, staticGroupDisplayName, type StaticRosterGroup } from './staticRoster';
+import { parseStaticRoster, publicRsvpRoster, searchStaticRoster, staticGroupDisplayName, type StaticRosterGroup } from './staticRoster';
 
 const examples: StaticRosterGroup[] = [
   {
@@ -92,4 +92,73 @@ test('typen en zoeken werkt geheel lokaal zonder netwerkverzoek', () => {
   } finally {
     globalThis.fetch = previousFetch;
   }
+});
+
+test('de aangevulde lijst behoudt de oorspronkelijke groeps- en persoons-IDs, ook voor eerder gereserveerde groepen', () => {
+  // These identities were allocated before invitations were sent. Names can be
+  // corrected, but moving these IDs would disconnect a guest from their RSVP.
+  const originalGroups = [
+    ['Anne', 'Trees'], ['Alyne'], ['Yulia', 'Francis'], ['Nelleke'], ['Dineke'], ['Joke'],
+    ['Wout', 'Riny', 'Petra'], ['Fleur'], ['Miguel'], ['Lisa', 'Bob'], ['Lianne', 'Sjoerd'],
+    ['Naomi'], ['Vera', 'Rafiq'], ['Hannah', 'Riaad'], ['Lisette', 'Stijn'], ['Jenna', 'Luciën'],
+    ['Kimberley', 'Stan'], ['Fleur'], ['Mélanie', 'Luuk'], ['Mandy', 'Max'], ['Beppe'],
+    ['Bernadette', 'Diego'], ['Derrel', 'Tayna'], ['Felice', 'Milan'], ['Arif', 'Bart'],
+    ['Christy', 'Ruben'], ['Wieger', 'Iduna'], ['Orlando'], ['Tim', 'Demi'], ['Oma Dolly'],
+    ['Diede', 'Jiske'], ['Emil'], ['Maaike'], ['Marten'], ['Liza', 'Alper'], ['Elsemieke'],
+  ];
+  for (const [index, names] of originalGroups.entries()) {
+    const householdId = `rsvp_g${String(index + 1).padStart(3, '0')}`;
+    const group = publicRsvpRoster.groups.find((candidate) => candidate.householdId === householdId);
+    assert.ok(group, `Bestaande groep ${householdId} ontbreekt`);
+    assert.deepEqual(group.guests, names.map((firstName, person) => ({
+      guestId: `${householdId}_p${String(person + 1).padStart(2, '0')}`,
+      firstName,
+    })));
+  }
+  const newGroups = publicRsvpRoster.groups.filter((group) => Number(group.householdId.slice(-3)) > 36);
+  assert.deepEqual(newGroups.map((group) => group.householdId), Array.from({ length: 21 }, (_, index) =>
+    `rsvp_g${String(index + 37).padStart(3, '0')}`));
+});
+
+test('de bevestigde indeling bevat 51 daggasten en 37 avondgasten zonder maaltijdbeleid te verwisselen', () => {
+  assert.equal(publicRsvpRoster.groups.length, 57);
+  for (const group of publicRsvpRoster.groups) {
+    const number = Number(group.householdId.slice(-3));
+    assert.equal(group.invitationVariant, number <= 30 || number === 32 ? 'day' : 'evening');
+  }
+  for (const [variant, expectedGroups, expectedPeople] of [['day', 31, 51], ['evening', 26, 37]] as const) {
+    const groups = publicRsvpRoster.groups.filter((group) => group.invitationVariant === variant);
+    assert.equal(groups.length, expectedGroups);
+    assert.equal(groups.reduce((sum, group) => sum + group.guests.length, 0), expectedPeople);
+  }
+});
+
+test('beide Fleurs en beide groepen met Bas zijn herkenbaar afzonderlijk te kiezen', () => {
+  assert.deepEqual(searchStaticRoster('Fleur').matches.map((match) => [match.householdId, match.displayName]).sort(), [
+    ['rsvp_g008', 'Fleur — van der Steen'],
+    ['rsvp_g018', 'Fleur — Van Beek'],
+  ]);
+  assert.deepEqual(searchStaticRoster('Bas').matches.map((match) => [match.householdId, match.displayName]).sort(), [
+    ['rsvp_g037', 'Bas — Ippen'],
+    ['rsvp_g054', 'Bas & Ryanne'],
+  ]);
+});
+
+test('gecorrigeerde familienamen en nieuwe personen zoeken naar dezelfde blijvende groep', () => {
+  const searches: Array<[string, string[]]> = [
+    ['moller', ['rsvp_g009']], ['lianne eilander', ['rsvp_g011']], ['lucien', ['rsvp_g016']],
+    ['melanie', ['rsvp_g019']], ['stellingwerff', ['rsvp_g030']], ['sanders', ['rsvp_g033', 'rsvp_g034']],
+    ['daskapan', ['rsvp_g035']], ['sanne gort', ['rsvp_g040']], ['joosen', ['rsvp_g048', 'rsvp_g049']],
+    ['jia li', ['rsvp_g056']], ['corneel rog', ['rsvp_g057']],
+  ];
+  for (const [query, expected] of searches) {
+    const result = searchStaticRoster(query);
+    assert.equal(result.tooMany, false);
+    assert.deepEqual(result.matches.map((group) => group.householdId).sort(), expected, query);
+  }
+  assert.equal(searchStaticRoster('stellingwerf').matches[0]?.displayName, 'Oma Dolly — Garcia / Stellingwerff');
+  assert.equal(searchStaticRoster('moller').matches[0]?.displayName, 'Miguel — Möller');
+  assert.equal(searchStaticRoster('lucien').matches[0]?.displayName, 'Jenna & Luciën — The');
+  assert.equal(searchStaticRoster('melanie').matches[0]?.displayName, 'Mélanie & Luuk — van Barreveld');
+  assert.equal(searchStaticRoster('lisette zwartkruis').matches[0]?.displayName, 'Lisette & Stijn — Zwartkruis');
 });

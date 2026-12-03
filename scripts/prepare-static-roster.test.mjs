@@ -42,6 +42,12 @@ test('ook vaste lijsten weigeren dubbele IDs, ambiguë labels en spreadsheetform
 test('werkelijke publieke roster blijft importeerbaar en bevat alleen toegestane velden', async () => {
   const roster = JSON.parse(await readFile(new URL('../src/content/rsvpRoster.json', import.meta.url), 'utf8'));
   const prepared = prepareStaticRoster(roster);
-  assert.ok(prepared.summary.readyGroups > 0);
-  assert.equal(prepared.summary.groups, prepared.summary.readyGroups);
+  assert.deepEqual(prepared.summary, {
+    groups: 57, people: 88, readyGroups: 57, readyPeople: 88, heldGroups: 0, heldPeople: 0,
+  });
+  const rows = prepared.text.trimEnd().split('\n').slice(1).map((row) => row.split('\t'));
+  assert.deepEqual(rows.map((row) => row.slice(0, 3)), roster.groups.flatMap((group) =>
+    group.guests.map((guest) => [group.householdId, guest.guestId, guest.firstName])));
+  assert.equal(rows.filter((row) => row[4] === 'day').length, 51);
+  assert.equal(rows.filter((row) => row[4] === 'evening').length, 37);
 });

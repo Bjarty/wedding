@@ -347,6 +347,10 @@
         {
           "guestId": "rsvp_g022_p02",
           "firstName": "Diego"
+        },
+        {
+          "guestId": "rsvp_g022_p03",
+          "firstName": "Martin"
         }
       ]
     },

@@ -59,9 +59,13 @@ export interface HoneymoonStop {
 
 export interface GiftContribution {
   id: string;
+  groupId: 'zuid-korea' | 'china' | 'macau-hongkong' | 'onderweg';
   title: string;
   location: string;
   description: string;
+  image: `/images/gifts/${string}.webp`;
+  imageAlt: string;
+  imageCaption?: string;
   ctaLabel: string;
   amountLabel?: string;
   recipientLabel?: string;
@@ -179,6 +183,7 @@ export interface SiteContent {
     route: string[];
     contributionsEyebrow: string;
     contributionsHeading: string;
+    contributionGroups: Array<{ id: GiftContribution['groupId']; title: string }>;
     contributions: GiftContribution[];
     paymentLinksEnabled: boolean;
     paymentProvider: PaymentProvider | null;

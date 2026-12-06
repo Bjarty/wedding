@@ -1,4 +1,5 @@
 import type { SiteContent } from '../types';
+import { giftContributionGroups, giftContributions } from './giftContributions';
 
 const event = {
   couple: {
@@ -24,10 +25,6 @@ const event = {
     display: '10 april 2027',
   },
 } satisfies SiteContent['event'];
-
-const defineGiftContributions = (
-  contributions: SiteContent['gifts']['contributions'],
-) => contributions;
 
 export const siteContent = {
   metadata: {
@@ -221,137 +218,11 @@ export const siteContent = {
     ],
     routeHeading: 'Onze route',
     travelDates: '24 mei – 5 juli 2027',
-    route: [
-      'Amsterdam',
-      'Beijing',
-      'Huangshan & Huizhou',
-      'Wangxian Valley',
-      'Hangzhou',
-      'Shanghai & Suzhou',
-      'Wenzhou',
-      'Fuzhou & Pingtan',
-      'Macau',
-      'Hongkong',
-      'Jeju',
-      'Seoul',
-      'Amsterdam',
-    ],
+    route: ['Zuid-Korea', 'China', 'Macau & Hongkong'],
     contributionsEyebrow: 'Een herinnering voor onderweg',
     contributionsHeading: 'Kies een moment om aan bij te dragen',
-    contributions: defineGiftContributions([
-      {
-        id: 'chinese-muur',
-        title: 'De Chinese Muur beklimmen',
-        location: 'Beijing',
-        description: 'Samen wandelen over een van de beroemdste bouwwerken ter wereld, met hopelijk een prachtig uitzicht over de bergen. Een onvergetelijke start van onze huwelijksreis.',
-        ctaLabel: 'Draag bij aan de Chinese Muur',
-      },
-      {
-        id: 'diner-beijing',
-        title: 'Romantisch dineren in Beijing',
-        location: 'Beijing',
-        description: 'Na een dag tussen tempels, hutongs en keizerlijke paleizen sluiten we af met een bijzonder diner voor twee.',
-        ctaLabel: 'Trakteer ons op een diner',
-      },
-      {
-        id: 'zonsopkomst-huangshan',
-        title: 'Zonsopkomst in de Gele Bergen',
-        location: 'Huangshan',
-        description: 'Vroeg uit bed om vanaf de bergtoppen de zon te zien opkomen boven de wolken. Een van de momenten waar we tijdens deze reis het meest naar uitkijken.',
-        ctaLabel: 'Help ons de top te bereiken',
-      },
-      {
-        id: 'lichtjes-wangxian-valley',
-        title: 'Een avond tussen de lichtjes',
-        location: 'Wangxian Valley',
-        description: 'Wangxian Valley lijkt ’s avonds bijna een sprookje, met verlichte huisjes tegen de rotswanden, watervallen en kronkelende straatjes. Hier willen we samen rustig ronddwalen en ergens iets lekkers eten.',
-        ctaLabel: 'Geef ons een sprookjesavond',
-      },
-      {
-        id: 'west-lake',
-        title: 'Varen en ontspannen aan West Lake',
-        location: 'Hangzhou',
-        description: 'Een rustige boottocht over West Lake, gevolgd door een middag in de spa. Precies het soort ontspannen dag dat tijdens een lange huwelijksreis niet mag ontbreken.',
-        ctaLabel: 'Draag bij aan onze relaxdag',
-      },
-      {
-        id: 'tuinen-suzhou',
-        title: 'Samen verdwalen in de tuinen van Suzhou',
-        location: 'Suzhou',
-        description: 'Een dag tussen klassieke Chinese tuinen, oude bruggetjes en smalle kanalen. Met onderweg natuurlijk tijd voor thee en lokale hapjes.',
-        ctaLabel: 'Geef ons een dagje Suzhou',
-      },
-      {
-        id: 'skyline-shanghai',
-        title: 'Dineren met uitzicht op de skyline',
-        location: 'Shanghai',
-        description: 'Shanghai beleven vanaf grote hoogte, terwijl de lichtjes van de stad en de Bund onder ons verschijnen. Een romantische avond in een van de grootste steden ter wereld.',
-        ctaLabel: 'Trakteer ons in Shanghai',
-      },
-      {
-        id: 'lokaal-wenzhou',
-        title: 'Proeven van het lokale leven',
-        location: 'Wenzhou',
-        description: 'In Wenzhou willen we even van de bekende toeristische route af: oude straten ontdekken, lokale gerechten proberen en samen ervaren hoe het dagelijks leven hier voelt.',
-        ctaLabel: 'Geef ons een dag in Wenzhou',
-      },
-      {
-        id: 'strand-pingtan',
-        title: 'Een stranddag op Pingtan',
-        location: 'Fuzhou & Pingtan',
-        description: 'Na alle steden en treinreizen is het tijd voor zee. We willen langs de kust van Pingtan rijden, uitwaaien op het strand en de dag afsluiten met verse vis en uitzicht op het water.',
-        ctaLabel: 'Draag bij aan onze stranddag',
-      },
-      {
-        id: 'casino-macau',
-        title: 'Een gokje wagen in Macau',
-        location: 'Macau',
-        description: 'Tijdens onze drie nachten in Macau mag één echte casinoavond natuurlijk niet ontbreken. Bjarty wil graag een nacht pokeren, terwijl we samen genieten van alle lichtjes, luxe en entertainment.',
-        ctaLabel: 'Geef Bjarty een pokerchip',
-      },
-      {
-        id: 'zwembad-macau',
-        title: 'Bijkomen aan het zwembad',
-        location: 'Macau',
-        description: 'Na onze casinoavond plannen we bewust een rustige dag: uitslapen, ontspannen aan het zwembad en misschien samen naar de spa.',
-        ctaLabel: 'Trakteer ons op een relaxdag',
-      },
-      {
-        id: 'zee-hongkong',
-        title: 'Dim sum en een dag aan zee',
-        location: 'Hongkong',
-        description: 'Hongkong heeft niet alleen wolkenkrabbers en drukke markten, maar ook verrassend mooie stranden. We combineren een ontspannen stranddag met dim sum en uitzicht over Victoria Harbour.',
-        ctaLabel: 'Geef ons een dag Hongkong',
-      },
-      {
-        id: 'auto-jeju',
-        title: 'Jeju ontdekken met de auto',
-        location: 'Jeju',
-        description: 'Op Jeju willen we langs vulkanische landschappen, watervallen en kleine kustdorpjes rijden. Onderweg stoppen we voor mooie uitzichten, lokale specialiteiten en alles wat spontaan op ons pad komt.',
-        ctaLabel: 'Draag bij aan ons Jeju-avontuur',
-      },
-      {
-        id: 'strand-spa-jeju',
-        title: 'Een vrije dag voor strand en spa',
-        location: 'Jeju',
-        description: 'Van onze vijf nachten op Jeju reserveren we ook een dag om helemaal niets te hoeven: rustig ontbijten, zwemmen, naar het strand en misschien samen naar de spa.',
-        ctaLabel: 'Geef ons een dag helemaal niets',
-      },
-      {
-        id: 'spa-seoul',
-        title: 'Samen naar een Koreaanse spa',
-        location: 'Seoul',
-        description: 'Aan het einde van onze reis willen we ontspannen in een echte Koreaanse jjimjilbang. Even bijkomen van alle indrukken voordat we weer naar huis vliegen.',
-        ctaLabel: 'Stuur ons naar de spa',
-      },
-      {
-        id: 'laatste-avond-seoul',
-        title: 'Onze laatste avond in Seoul',
-        location: 'Seoul',
-        description: 'Onze huwelijksreis afsluiten met een bijzonder diner, een wandeling door de verlichte stad en samen terugkijken op zes onvergetelijke weken.',
-        ctaLabel: 'Trakteer ons op de laatste avond',
-      },
-    ]),
+    contributionGroups: giftContributionGroups,
+    contributions: giftContributions,
     // Payment URLs become public in the site bundle; add only reviewed, reusable links.
     paymentLinksEnabled: false,
     paymentProvider: null,

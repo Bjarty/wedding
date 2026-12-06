@@ -43,11 +43,11 @@ test('werkelijke publieke roster blijft importeerbaar en bevat alleen toegestane
   const roster = JSON.parse(await readFile(new URL('../src/content/rsvpRoster.json', import.meta.url), 'utf8'));
   const prepared = prepareStaticRoster(roster);
   assert.deepEqual(prepared.summary, {
-    groups: 57, people: 89, readyGroups: 57, readyPeople: 89, heldGroups: 0, heldPeople: 0,
+    groups: 55, people: 90, readyGroups: 55, readyPeople: 90, heldGroups: 0, heldPeople: 0,
   });
   const rows = prepared.text.trimEnd().split('\n').slice(1).map((row) => row.split('\t'));
   assert.deepEqual(rows.map((row) => row.slice(0, 3)), roster.groups.flatMap((group) =>
     group.guests.map((guest) => [group.householdId, guest.guestId, guest.firstName])));
   assert.equal(rows.filter((row) => row[4] === 'day').length, 52);
-  assert.equal(rows.filter((row) => row[4] === 'evening').length, 37);
+  assert.equal(rows.filter((row) => row[4] === 'evening').length, 38);
 });

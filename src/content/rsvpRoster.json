@@ -187,7 +187,7 @@
     {
       "householdId": "rsvp_g013",
       "familyNames": [
-        "Heugten",
+        "van Hugten",
         "Lubken"
       ],
       "invitationVariant": "day",
@@ -563,23 +563,15 @@
     {
       "householdId": "rsvp_g036",
       "familyNames": [
-        "van Bommel"
+        "van Bommel",
+        "Ippen"
       ],
       "invitationVariant": "evening",
       "guests": [
         {
           "guestId": "rsvp_g036_p01",
           "firstName": "Elsemieke"
-        }
-      ]
-    },
-    {
-      "householdId": "rsvp_g037",
-      "familyNames": [
-        "Ippen"
-      ],
-      "invitationVariant": "evening",
-      "guests": [
+        },
         {
           "guestId": "rsvp_g037_p01",
           "firstName": "Bas"
@@ -596,14 +588,7 @@
         {
           "guestId": "rsvp_g038_p01",
           "firstName": "Maxime"
-        }
-      ]
-    },
-    {
-      "householdId": "rsvp_g039",
-      "familyNames": [],
-      "invitationVariant": "evening",
-      "guests": [
+        },
         {
           "guestId": "rsvp_g039_p01",
           "firstName": "Leon"
@@ -620,10 +605,6 @@
         {
           "guestId": "rsvp_g040_p01",
           "firstName": "Sanne"
-        },
-        {
-          "guestId": "rsvp_g040_p02",
-          "firstName": "Jaap"
         }
       ]
     },
@@ -736,27 +717,20 @@
       "invitationVariant": "evening",
       "guests": [
         {
+          "guestId": "rsvp_g049_p01",
+          "firstName": "Angelo"
+        },
+        {
           "guestId": "rsvp_g048_p01",
           "firstName": "Marjon"
         }
       ]
     },
     {
-      "householdId": "rsvp_g049",
+      "householdId": "rsvp_g050",
       "familyNames": [
         "Joosen"
       ],
-      "invitationVariant": "evening",
-      "guests": [
-        {
-          "guestId": "rsvp_g049_p01",
-          "firstName": "Angelo"
-        }
-      ]
-    },
-    {
-      "householdId": "rsvp_g050",
-      "familyNames": [],
       "invitationVariant": "evening",
       "guests": [
         {
@@ -867,6 +841,21 @@
         {
           "guestId": "rsvp_g057_p02",
           "firstName": "Corneel"
+        }
+      ]
+    },
+    {
+      "householdId": "rsvp_g058",
+      "familyNames": [],
+      "invitationVariant": "evening",
+      "guests": [
+        {
+          "guestId": "rsvp_g058_p01",
+          "firstName": "Pim"
+        },
+        {
+          "guestId": "rsvp_g058_p02",
+          "firstName": "Rowina"
         }
       ]
     }

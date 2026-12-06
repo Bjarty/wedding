@@ -40,16 +40,6 @@
     "changes": "Verkleind, bijgesneden naar 3:2 en omgezet naar WebP."
   },
   {
-    "id": "jeju-koffie",
-    "title": "Jeju cafe overlooking woljeongri beach jeju.jpg",
-    "author": "Sgroey",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Jeju_cafe_overlooking_woljeongri_beach_jeju.jpg",
-    "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "alt": "Een café met uitzicht op de zee bij Woljeongri op Jeju.",
-    "changes": "Verkleind, bijgesneden naar 3:2 en omgezet naar WebP."
-  },
-  {
     "id": "korea-wellness",
     "title": "Jjimjilbang-room.jpg",
     "author": "The original uploader was WhiteNight7 at Korean Wikipedia.",
@@ -140,14 +130,13 @@
     "changes": "Verkleind, bijgesneden naar 3:2 en omgezet naar WebP."
   },
   {
-    "id": "korea-photobooth",
-    "title": "Koreaanse fotostrips en speelse accessoires",
-    "author": "Gegenereerd met OpenAI ImageGen",
-    "sourceUrl": "",
-    "license": "AI-gegenereerd sfeerbeeld",
-    "licenseUrl": "",
-    "alt": "Sfeerbeeld van twee Koreaanse fotostrips met een fictief stel en speelse accessoires.",
-    "changes": "Gegenereerd sfeerbeeld; verkleind naar 900 × 600 pixels en omgezet naar WebP.",
-    "generated": true
+    "id": "seoul-privegids",
+    "title": "Front view of the Imperial Throne Hall Geunjeongjeon at Gyeongbokgung Palace with blue sky in Seoul.jpg",
+    "author": "Basile Morin",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Front_view_of_the_Imperial_Throne_Hall_Geunjeongjeon_at_Gyeongbokgung_Palace_with_blue_sky_in_Seoul.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "alt": "De troonzaal Geunjeongjeon van het Gyeongbokgung-paleis in Seoul onder een blauwe hemel.",
+    "changes": "Verkleind, bijgesneden naar 3:2 en omgezet naar WebP."
   }
 ]

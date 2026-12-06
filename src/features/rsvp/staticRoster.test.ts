@@ -131,11 +131,11 @@ test('Martin sluit met een nieuw persoons-ID aan bij de bestaande groep van Bern
     { guestId: 'rsvp_g022_p02', firstName: 'Diego' },
     { guestId: 'rsvp_g022_p03', firstName: 'Martin' },
   ]);
-  assert.deepEqual(group.familyNames, ['Garcia', 'Joossen']);
+  assert.deepEqual(group.familyNames, ['Garcia', 'Joosen']);
   assert.equal(group.invitationVariant, 'day');
-  for (const query of ['Martin', 'Martin Garcia', 'Martin Joossen']) {
+  for (const query of ['Martin', 'Martin Garcia', 'Martin Joosen']) {
     assert.deepEqual(searchStaticRoster(query), {
-      matches: [{ householdId: 'rsvp_g022', displayName: 'Bernadette & Diego & Martin — Garcia / Joossen' }],
+      matches: [{ householdId: 'rsvp_g022', displayName: 'Bernadette & Diego & Martin — Garcia / Joosen' }],
       tooMany: false,
     });
   }
@@ -169,7 +169,8 @@ test('gecorrigeerde familienamen en nieuwe personen zoeken naar dezelfde blijven
   const searches: Array<[string, string[]]> = [
     ['moller', ['rsvp_g009']], ['lianne eilander', ['rsvp_g011']], ['lucien', ['rsvp_g016']],
     ['melanie', ['rsvp_g019']], ['stellingwerff', ['rsvp_g030']], ['sanders', ['rsvp_g033', 'rsvp_g034']],
-    ['daskapan', ['rsvp_g035']], ['sanne gort', ['rsvp_g040']], ['joosen', ['rsvp_g048', 'rsvp_g049']],
+    ['daskapan', ['rsvp_g035']], ['sanne gort', ['rsvp_g040']],
+    ['joosen', ['rsvp_g022', 'rsvp_g025', 'rsvp_g048', 'rsvp_g049']], ['arif joosen', ['rsvp_g025']],
     ['jia li', ['rsvp_g056']], ['corneel rog', ['rsvp_g057']],
   ];
   for (const [query, expected] of searches) {

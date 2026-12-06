@@ -1,6 +1,7 @@
 import { motion, useReducedMotion } from 'motion/react';
 import { ArrowRight, ExternalLink, Gift, MapPin, Plane } from 'lucide-react';
 import { siteContent } from '../content/siteContent';
+import { giftPhotoCredits, giftPhotoCreditsById } from '../content/giftPhotoCredits';
 
 export default function GiftTips() {
   const content = siteContent.gifts;
@@ -48,6 +49,7 @@ export default function GiftTips() {
             </p>
             <ol
               aria-label={`${content.routeHeading}, ${content.travelDates}`}
+              aria-describedby="gift-route-note"
               className="mt-8 flex flex-wrap items-center justify-center gap-x-3 gap-y-4 text-sm leading-relaxed text-cream/75"
             >
               {content.route.map((stop, index) => (
@@ -59,6 +61,9 @@ export default function GiftTips() {
                 </li>
               ))}
             </ol>
+            <p id="gift-route-note" className="mx-auto mt-6 max-w-2xl text-sm leading-relaxed text-cream/75">
+              {content.routeNote}
+            </p>
           </div>
         </motion.div>
 
@@ -87,67 +92,118 @@ export default function GiftTips() {
             )}
           </div>
 
-          <ul className="mt-12 grid gap-6 md:grid-cols-2">
-            {content.contributions.map((contribution, index) => (
-              <motion.li
-                key={contribution.id}
-                initial={initialReveal}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-60px' }}
-                transition={shouldReduceMotion
-                  ? { duration: 0 }
-                  : { delay: Math.min(index % 2, 1) * 0.08 }}
-                className="flex h-full flex-col rounded-3xl border border-olive/15 bg-paper/80 p-7 shadow-[0_14px_36px_rgba(47,33,29,0.08)] sm:p-8"
-              >
-                <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-jade">
-                  <MapPin aria-hidden="true" className="h-4 w-4 shrink-0" />
-                  {contribution.location}
-                </p>
-                <h4 className="mt-4 text-3xl leading-tight">{contribution.title}</h4>
-                <p className="mt-4 flex-1 text-sm font-light leading-relaxed text-stone-dark/65 sm:text-base">
-                  {contribution.description}
-                </p>
+          {content.contributionGroups.map((group) => (
+            <section key={group.id} aria-labelledby={`gift-group-${group.id}`} className="mt-16 sm:mt-20">
+              <h4 id={`gift-group-${group.id}`} className="mx-auto mb-8 max-w-3xl text-center text-3xl leading-tight sm:text-4xl">
+                {group.title}
+              </h4>
+              <ul className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+                {content.contributions.filter((contribution) => contribution.groupId === group.id).map((contribution, index) => (
+                  <motion.li
+                    key={contribution.id}
+                    initial={initialReveal}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, margin: '-60px' }}
+                    transition={shouldReduceMotion
+                      ? { duration: 0 }
+                      : { delay: Math.min(index % 2, 1) * 0.08 }}
+                    className="flex h-full flex-col overflow-hidden rounded-3xl border border-olive/15 bg-paper/80 shadow-[0_14px_36px_rgba(47,33,29,0.08)]"
+                  >
+                    <figure>
+                      <div className="aspect-[3/2] overflow-hidden">
+                        <img
+                          src={contribution.image}
+                          alt={giftPhotoCreditsById.get(contribution.id)?.alt || contribution.imageAlt}
+                          width={giftPhotoCreditsById.get(contribution.id)?.width || 900}
+                          height={giftPhotoCreditsById.get(contribution.id)?.height || 600}
+                          loading="lazy"
+                          decoding="async"
+                          className="h-full w-full object-cover"
+                        />
+                      </div>
+                      {contribution.imageCaption && (
+                        <figcaption className="px-6 pt-3 text-xs leading-relaxed text-stone-dark/60 sm:px-7">
+                          {contribution.imageCaption}
+                        </figcaption>
+                      )}
+                    </figure>
+                    <div className="flex flex-1 flex-col p-6 sm:p-7">
+                      <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-jade">
+                        <MapPin aria-hidden="true" className="h-4 w-4 shrink-0" />
+                        {contribution.location}
+                      </p>
+                      <h5 className="mt-4 font-serif text-3xl leading-tight">{contribution.title}</h5>
+                      <p className="mt-4 flex-1 text-sm font-light leading-relaxed text-stone-dark/65 sm:text-base">
+                        {contribution.description}
+                      </p>
 
-                <div className="mt-8 border-t border-stone-dark/10 pt-6">
-                  {content.paymentLinksEnabled &&
-                  content.paymentProvider &&
-                  contribution.paymentHref &&
-                  contribution.amountLabel &&
-                  contribution.recipientLabel ? (
-                    <>
-                      <p className="mb-4 text-sm font-semibold text-stone-dark">
-                        {contribution.amountLabel} · aan {contribution.recipientLabel} · via {content.paymentProvider.name}
-                      </p>
-                      <a
-                        href={contribution.paymentHref}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        referrerPolicy="no-referrer"
-                        aria-label={`${contribution.ctaLabel}, ${contribution.amountLabel}, via ${content.paymentProvider.name}; opent in een nieuw tabblad`}
-                        className="inline-flex min-h-11 items-center gap-2 rounded-full bg-stone-dark px-5 py-3 text-[10px] font-bold uppercase tracking-[0.16em] text-cream outline-none transition-colors hover:bg-jade focus-visible:ring-2 focus-visible:ring-jade focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
-                      >
-                        {contribution.ctaLabel}
-                        <ExternalLink aria-hidden="true" className="h-3.5 w-3.5" />
-                      </a>
-                    </>
-                  ) : (
-                    <>
-                      <button
-                        type="button"
-                        disabled
-                        className="min-h-11 cursor-not-allowed rounded-full bg-stone-dark/10 px-5 py-3 text-[10px] font-bold uppercase tracking-[0.16em] text-stone-dark/45"
-                      >
-                        {contribution.ctaLabel}
-                      </button>
-                      <p className="mt-3 text-xs text-taupe">
-                        {content.paymentUnavailableLabel}
-                      </p>
-                    </>
+                      <div className="mt-8 border-t border-stone-dark/10 pt-6">
+                        {content.paymentLinksEnabled &&
+                        content.paymentProvider &&
+                        contribution.paymentHref &&
+                        contribution.amountLabel &&
+                        contribution.recipientLabel ? (
+                          <>
+                            <p className="mb-4 text-sm font-semibold text-stone-dark">
+                              {contribution.amountLabel} · aan {contribution.recipientLabel} · via {content.paymentProvider.name}
+                            </p>
+                            <a
+                              href={contribution.paymentHref}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              referrerPolicy="no-referrer"
+                              aria-label={`${contribution.ctaLabel}, ${contribution.amountLabel}, via ${content.paymentProvider.name}; opent in een nieuw tabblad`}
+                              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-stone-dark px-5 py-3 text-[10px] font-bold uppercase tracking-[0.16em] text-cream outline-none transition-colors hover:bg-jade focus-visible:ring-2 focus-visible:ring-jade focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
+                            >
+                              {contribution.ctaLabel}
+                              <ExternalLink aria-hidden="true" className="h-3.5 w-3.5" />
+                            </a>
+                          </>
+                        ) : (
+                          <>
+                            <button
+                              type="button"
+                              disabled
+                              className="min-h-11 cursor-not-allowed rounded-full bg-stone-dark/10 px-5 py-3 text-[10px] font-bold uppercase tracking-[0.16em] text-stone-dark/45"
+                            >
+                              {contribution.ctaLabel}
+                            </button>
+                            <p className="mt-3 text-xs text-taupe">
+                              {content.paymentUnavailableLabel}
+                            </p>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  </motion.li>
+                ))}
+              </ul>
+            </section>
+          ))}
+
+          <details className="mx-auto mt-12 max-w-4xl rounded-2xl border border-olive/15 px-5 py-4 text-xs leading-relaxed text-stone-dark/70 sm:px-6">
+            <summary className="min-h-11 cursor-pointer content-center font-semibold outline-none focus-visible:ring-2 focus-visible:ring-jade focus-visible:ring-offset-4 focus-visible:ring-offset-cream">
+              Fotoverantwoording
+            </summary>
+            <ul className="mt-4 space-y-3">
+              {giftPhotoCredits.map((credit) => (
+                <li key={credit.id}>
+                  {credit.generated ? credit.title : (
+                    <a href={credit.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
+                      {credit.title}<span className="sr-only"> (opent in een nieuw tabblad)</span>
+                    </a>
+                  )}{' '}
+                  — {credit.author} ·{' '}
+                  {credit.generated ? credit.license : (
+                    <a href={credit.licenseUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
+                      {credit.license}<span className="sr-only"> (opent in een nieuw tabblad)</span>
+                    </a>
                   )}
-                </div>
-              </motion.li>
-            ))}
-          </ul>
+                  <span className="block">{credit.changes}</span>
+                </li>
+              ))}
+            </ul>
+          </details>
         </div>
 
         <motion.div

@@ -1,4 +1,5 @@
 import { siteContent } from '../src/content/siteContent';
+import { giftPhotoCredits, giftPhotoCreditsById } from '../src/content/giftPhotoCredits';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -71,6 +72,7 @@ if (siteContent.honeymoon.enabled) {
 }
 if (siteContent.gifts.enabled) {
   requireItems(siteContent.gifts.route, 'gifts.route');
+  requireItems(siteContent.gifts.contributionGroups, 'gifts.contributionGroups');
   requireItems(siteContent.gifts.contributions, 'gifts.contributions');
 }
 requireUniqueIds(siteContent.navigation.items, 'navigation.items');
@@ -81,6 +83,8 @@ requireUniqueIds(siteContent.dressCode.colors, 'dressCode.colors');
 requireUniqueIds(siteContent.location.travelOptions, 'location.travelOptions');
 requireUniqueIds(siteContent.honeymoon.stops, 'honeymoon.stops');
 requireUniqueIds(siteContent.gifts.contributions, 'gifts.contributions');
+requireUniqueIds(siteContent.gifts.contributionGroups, 'gifts.contributionGroups');
+requireUniqueIds(giftPhotoCredits, 'giftPhotoCredits');
 requireUniqueIds(siteContent.footer.links, 'footer.links');
 
 const sectionIds = [
@@ -135,6 +139,17 @@ for (const stop of siteContent.honeymoon.stops) {
 }
 
 for (const contribution of siteContent.gifts.contributions) {
+  if (!giftPhotoCreditsById.has(contribution.id)) {
+    errors.push(`gifts.contributions.${contribution.id} must have a photo attribution`);
+  }
+  if (!siteContent.gifts.contributionGroups.some((group) => group.id === contribution.groupId)) {
+    errors.push(`gifts.contributions.${contribution.id}.groupId must target an existing group`);
+  }
+  if (!/^\/images\/gifts\/[a-z0-9-]+\.webp$/.test(contribution.image)) {
+    errors.push(`gifts.contributions.${contribution.id}.image must be a local gift WebP path`);
+  } else if (!existsSync(resolve('public', contribution.image.slice(1)))) {
+    errors.push(`gifts.contributions.${contribution.id}.image does not exist in public`);
+  }
   if (siteContent.gifts.paymentLinksEnabled && !contribution.paymentHref) {
     errors.push(`gifts.contributions.${contribution.id}.paymentHref is required when payment links are enabled`);
   }
@@ -171,6 +186,25 @@ for (const contribution of siteContent.gifts.contributions) {
     } catch {
       errors.push(`gifts.contributions.${contribution.id}.paymentHref must be a valid URL`);
     }
+  }
+}
+
+for (const group of siteContent.gifts.contributionGroups) {
+  if (!siteContent.gifts.contributions.some((contribution) => contribution.groupId === group.id)) {
+    errors.push(`gifts.contributionGroups.${group.id} must contain at least one contribution`);
+  }
+}
+
+for (const credit of giftPhotoCredits) {
+  for (const field of ['id', 'title', 'author', 'license', 'alt', 'changes'] as const) {
+    requireText(credit[field], `giftPhotoCredits.${credit.id}.${field}`);
+  }
+  if (!credit.generated) {
+    requireHttpUrl(credit.sourceUrl, `giftPhotoCredits.${credit.id}.sourceUrl`);
+    requireHttpUrl(credit.licenseUrl, `giftPhotoCredits.${credit.id}.licenseUrl`);
+  }
+  if (!siteContent.gifts.contributions.some((contribution) => contribution.id === credit.id)) {
+    errors.push(`giftPhotoCredits.${credit.id} must refer to an existing contribution`);
   }
 }
 

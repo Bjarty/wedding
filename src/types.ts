@@ -180,7 +180,6 @@ export interface SiteContent {
     introduction: string[];
     routeHeading: string;
     route: string[];
-    routeNote: string;
     contributionsEyebrow: string;
     contributionsHeading: string;
     contributionGroups: Array<{ id: GiftContribution['groupId']; title: string }>;

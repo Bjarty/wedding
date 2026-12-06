@@ -46,7 +46,6 @@ export default function GiftTips() {
             <h3 className="text-4xl italic">{content.routeHeading}</h3>
             <ol
               aria-label={content.routeHeading}
-              aria-describedby="gift-route-note"
               className="mt-8 flex flex-wrap items-center justify-center gap-x-3 gap-y-4 text-sm leading-relaxed text-cream/75"
             >
               {content.route.map((stop, index) => (
@@ -58,9 +57,6 @@ export default function GiftTips() {
                 </li>
               ))}
             </ol>
-            <p id="gift-route-note" className="mx-auto mt-6 max-w-2xl text-sm leading-relaxed text-cream/75">
-              {content.routeNote}
-            </p>
           </div>
         </motion.div>
 

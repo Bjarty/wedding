@@ -44,11 +44,8 @@ export default function GiftTips() {
           <div className="relative text-center">
             <Plane aria-hidden="true" className="mx-auto mb-5 h-8 w-8 text-sage" />
             <h3 className="text-4xl italic">{content.routeHeading}</h3>
-            <p className="mt-3 text-xs font-bold uppercase tracking-[0.25em] text-gold-soft">
-              {content.travelDates}
-            </p>
             <ol
-              aria-label={`${content.routeHeading}, ${content.travelDates}`}
+              aria-label={content.routeHeading}
               aria-describedby="gift-route-note"
               className="mt-8 flex flex-wrap items-center justify-center gap-x-3 gap-y-4 text-sm leading-relaxed text-cream/75"
             >

@@ -213,11 +213,10 @@ export const siteContent = {
     eyebrow: 'Cadeautips',
     heading: 'Geef ons een stukje van onze huwelijksreis',
     introduction: [
-      'Op 25 mei 2027 begint ons volgende avontuur: onze huwelijksreis door Zuid-Korea en China. We vliegen vanuit Amsterdam via Zürich naar Seoul, waar we op 26 mei aankomen. Van Koreaanse steden en het eiland Jeju reizen we naar familie in Tianjin, de Chinese Muur, klassieke tuinen en rijstterrassen. We sluiten af in Macau en Hongkong.',
+      'Na onze bruiloft begint ons volgende avontuur: onze huwelijksreis door Zuid-Korea en China. We vliegen vanuit Amsterdam via Zürich naar Seoul. Van Koreaanse steden en het eiland Jeju reizen we naar familie in Tianjin, de Chinese Muur, klassieke tuinen en rijstterrassen. We sluiten af in Macau en Hongkong.',
       'Het mooiste cadeau is natuurlijk dat jullie onze trouwdag met ons vieren. Willen jullie toch iets geven? Dan vinden we het heel bijzonder als jullie bijdragen aan een mooi moment tijdens onze huwelijksreis. Zo denken we onderweg steeds even aan jullie terug.',
     ],
     routeHeading: 'Onze route',
-    travelDates: 'Vanaf 25 mei 2027',
     route: [
       'Seoul',
       'Busan',
@@ -232,7 +231,7 @@ export const siteContent = {
       'Macau',
       'Hongkong',
     ],
-    routeNote: 'Vanaf Hangzhou is dit onze voorlopige route. Ook de precieze terugreisdatum staat nog niet vast.',
+    routeNote: 'Vanaf Hangzhou is dit onze voorlopige route.',
     contributionsEyebrow: 'Een herinnering voor onderweg',
     contributionsHeading: 'Kies een moment om aan bij te dragen',
     contributionGroups: giftContributionGroups,

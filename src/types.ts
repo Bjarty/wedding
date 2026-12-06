@@ -179,7 +179,6 @@ export interface SiteContent {
     heading: string;
     introduction: string[];
     routeHeading: string;
-    travelDates: string;
     route: string[];
     routeNote: string;
     contributionsEyebrow: string;
